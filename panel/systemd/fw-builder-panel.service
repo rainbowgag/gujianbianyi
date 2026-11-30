@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenWrt firmware build panel
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/fw-builder/panel
+EnvironmentFile=-/etc/fw-builder-panel.env
+ExecStart=/usr/bin/python3 /root/fw-builder/panel/app.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

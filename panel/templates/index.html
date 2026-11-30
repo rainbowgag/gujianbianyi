@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>固件编译管理</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6fb; }
+    header { background: #fff; padding: 14px 22px; border-bottom: 1px solid #e5e8ef; display: flex; justify-content: space-between; align-items: center; }
+    main { padding: 22px; max-width: 1100px; margin: auto; }
+    .grid { display: flex; gap: 16px; flex-wrap: wrap; }
+    .card { background: #fff; border: 1px solid #e5e8ef; border-radius: 12px; padding: 16px; flex: 1; min-width: 240px; }
+    button { background: #1677ff; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; margin: 6px 6px 0 0; }
+    button:disabled { background: #a0a7b5; cursor: not-allowed; }
+    pre { background: #0f172a; color: #dbeafe; padding: 12px; border-radius: 8px; height: 260px; overflow: auto; font-size: 12px; }
+    a { color: #1677ff; text-decoration: none; }
+    .muted { color: #667085; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>固件编译管理</strong>
+    <span><span id="time" class="muted"></span> <a href="{{ url_for('logout') }}">退出</a></span>
+  </header>
+  <main>
+    <div class="grid">
+      <div class="card">
+        <h3>操作</h3>
+        {% for key, (script, label) in actions.items() %}
+          <button data-action="{{ key }}">{{ label }}</button>
+        {% endfor %}
+        <p id="run-msg" class="muted"></p>
+      </div>
+      <div class="card" style="flex:2">
+        <h3>AX6 构建日志</h3>
+        <pre id="ax6-log">加载中...</pre>
+      </div>
+      <div class="card" style="flex:2">
+        <h3>Q30 构建日志</h3>
+        <pre id="q30-log">加载中...</pre>
+      </div>
+    </div>
+  </main>
+  <script>
+    const msg = document.getElementById('run-msg');
+    document.querySelectorAll('button[data-action]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('确认执行 ' + btn.textContent.trim() + '？')) return;
+        btn.disabled = true;
+        msg.textContent = '已提交，等待执行...';
+        try {
+          const r = await fetch('/api/run', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action: btn.dataset.action})});
+          const j = await r.json();
+          msg.textContent = j.ok ? '已启动：' + btn.textContent.trim() : (j.error || '失败');
+        } catch(e) {
+          msg.textContent = '请求失败';
+        }
+        btn.disabled = false;
+      });
+    });
+    async function refresh() {
+      try {
+        const r = await fetch('/api/status');
+        const j = await r.json();
+        document.getElementById('time').textContent = '状态 ' + j.time;
+        document.getElementById('ax6-log').textContent = j.ax6_log || '暂无日志';
+        document.getElementById('q30-log').textContent = j.q30_log || '暂无日志';
+        msg.textContent = j.running ? '当前有任务运行中' : (msg.textContent || '');
+      } catch(e) {}
+    }
+    refresh();
+    setInterval(refresh, 8000);
+  </script>
+</body>
+</html>

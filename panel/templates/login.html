@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>固件编译登录</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6fb; display: flex; align-items: center; justify-content: center; height: 100vh; }
+    form { background: #fff; padding: 28px; border-radius: 12px; width: 320px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+    h1 { font-size: 20px; margin: 0 0 18px; }
+    input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #d7dce5; border-radius: 8px; box-sizing: border-box; }
+    button { width: 100%; padding: 10px; background: #1677ff; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+    .error { color: #d4380d; margin: 10px 0 0; }
+  </style>
+</head>
+<body>
+  <form method="post">
+    <h1>固件编译管理</h1>
+    <input name="user" placeholder="账号" autocomplete="username">
+    <input name="password" type="password" placeholder="密码" autocomplete="current-password">
+    <button type="submit">登录</button>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  </form>
+</body>
+</html>

@@ -1,0 +1,7 @@
+artifacts/
+logs/
+*.log
+__pycache__/
+*.pyc
+panel/.htpasswd
+*.tar.gz
