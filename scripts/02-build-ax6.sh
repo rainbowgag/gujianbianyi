@@ -138,9 +138,9 @@ grep -E '^CONFIG_TARGET_DEVICE_qualcommax_ipq807x_DEVICE_redmi_ax6=' .config
 grep -E '^CONFIG_PACKAGE_(luci-app-passwall|luci-app-gpsysupgrade|luci-app-ttyd|sing-box|xray-core)=' .config
 
 export FORCE_UNSAFE_CONFIGURE=1
-if ! nice -n 10 ionice -c2 -n7 make -j"$JOBS"; then
+if ! nice -n 10 ionice -c2 -n7 make -j"$JOBS" GO_DEFAULT_VERSION=1.27; then
   echo "parallel make failed, fallback -j1 V=s"
-  make -j1 V=s
+  make -j1 V=s GO_DEFAULT_VERSION=1.27
 fi
 
 BIN_DIR="$O/bin/targets/qualcommax/ipq807x"
